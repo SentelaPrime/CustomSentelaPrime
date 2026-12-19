@@ -4,7 +4,7 @@ local s, id = GetID()
 function s.initial_effect(c)
     -- Xyz Summon condition
     Xyz.AddProcedure(c,nil,7,2,s.ovfilter,aux.Stringid(id,0),Xyz.InfiniteMats)
-
+	c:EnableReviveLimit()
 	--Unafected if this card have Infernal-Eyes Dark Matter as material
 	local e1 = Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
@@ -49,7 +49,7 @@ function s.initial_effect(c)
 	c:RegisterEffect(e5)
 end
 
-s.infernal_list={512000219, 512000214}
+s.listed_names={512000219, 512000214}
 --Infernal-Eyes Dragon=512000219
 --Infernal-Eyes Dark Matter=512000214
 
@@ -77,26 +77,6 @@ end
 function s.rdcon(e)
 	return not e:GetHandler():GetOverlayGroup():IsExists(Card.IsCode,1,nil,512000214)
 end
-function s.ovtg(e,tp,eg,ep,ev,re,r,rp,chk)
-	local c=e:GetHandler()
-	if chk==0 then return true end
-	Duel.SetTargetCard(eg)
-	if e:GetCode()==EVENT_TO_GRAVE then
-		Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,nil,1,1-tp,0)
-	end
-end
-function s.ovop(e,tp,eg,ep,ev,re,r,rp)
-	local c=e:GetHandler()
-	if not c:IsRelateToEffect(e) then return end
-	local tg=Duel.GetTargetCards(e)
-	if #tg==0 then return end
-	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATTACH)
-	local g=tg:FilterSelect(tp,1,1,nil)
-	if #g>0 then
-		Duel.Overlay(c,g)
-	end
-end
-
 
 
 function s.destg(e, tp, eg, ep, ev, re, r, rp, chk, chkc)
@@ -122,7 +102,9 @@ end
 
 
 function s.accon(e)
-    return e:GetHandler():GetOverlayGroup():IsExists(Card.IsCode,1,nil,512000219) and Duel.GetAttacker()==e:GetHandler() or Duel.GetAttackTarget()==e:GetHandler()
+	local c=e:GetHandler()
+	return c:GetOverlayGroup():IsExists(Card.IsCode,1,nil,512000219)
+		and (Duel.GetAttacker()==c or Duel.GetAttackTarget()==c)
 end
 
 
